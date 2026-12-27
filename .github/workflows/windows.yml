@@ -18,6 +18,19 @@ jobs:
       - name: Build with MASM and test the six controlled programs
         shell: cmd
         run: call test.cmd
+      - name: Verify x86 machine type for the launcher, test runner and six examples
+        shell: powershell
+        run: |
+          $files = @(Get-ChildItem bin -Filter '*.exe' -File)
+          if ($files.Count -ne 8) { throw 'Expected eight executable files' }
+          foreach ($file in $files) {
+            $bytes = [IO.File]::ReadAllBytes($file.FullName)
+            $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+            if ([BitConverter]::ToUInt32($bytes, $pe) -ne 0x4550) { throw "Invalid PE header in $file" }
+            $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+            if ($machine -ne 0x14C) { throw "Unexpected machine type in $file" }
+            Write-Host "$($file.Name) - 014C (x86)"
+          }
       - name: Exercise the desktop dashboard
         shell: powershell
         run: .\tests\dashboard.ps1

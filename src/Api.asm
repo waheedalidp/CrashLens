@@ -1,3 +1,4 @@
+; x86 MASM include module: Win32 function declarations. Assembled through CrashLens.asm.
 GetModuleHandleA PROTO :DWORD
 GetModuleFileNameA PROTO :DWORD,:DWORD,:DWORD
 SetCurrentDirectoryA PROTO :DWORD

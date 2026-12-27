@@ -1,8 +1,9 @@
+; 32-bit x86 Assembly | Microsoft Macro Assembler (ml.exe)
 .686
 .model flat,stdcall
 option casemap:none
-include Api.inc
-include Engine.inc
+include src\Api.asm
+include src\Engine.asm
 .data
 divText BYTE "DIV ECX tried to divide 42 by zero. ECX holds the divisor. Check that it is nonzero before division.",0
 readText BYTE "Access violation. The example attempted a read through a null pointer. Check the address before using it.",0
@@ -28,8 +29,8 @@ fileHandle DWORD ?
 written DWORD ?
 reportSize DWORD ?
 .code
-include Results.inc
-include Display.inc
+include src\Results.asm
+include src\Display.asm
 ; Resolve each example beside CrashLens even after using the Save dialog.
 PreparePath PROC uses edi
     invoke GetModuleFileNameA,0,ADDR fullName,260

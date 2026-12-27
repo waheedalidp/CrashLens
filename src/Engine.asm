@@ -1,3 +1,4 @@
+; x86 MASM include module: Windows debug event loop. Assembled through CrashLens.asm.
 ; Win32 x86 ABI. DEBUG_EVENT union starts at byte 12.
 DE_PID EQU 4
 DE_TID EQU 8

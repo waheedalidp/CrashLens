@@ -40,12 +40,20 @@ The valid division case deliberately returns its answer as a process exit code. 
 
 In this run, the exception address matches EIP. The dividend in EDX:EAX is 42 and the divisor in ECX is zero. **Save report** writes the case, explanation and available CPU state to a text file. The addresses can change on another run.
 
+## x86 Assembly source
+
+The application and all six example programs are written in **32-bit x86 Assembly (MASM)** for the Computer Organization and Assembly Language course. Start with [CrashLens.asm](CrashLens.asm) and [Cases.asm](Cases.asm). Both use the flat memory model and the stdcall convention. [build.cmd](build.cmd) assembles the programs with `ml.exe /coff` and links them with `/machine:x86`.
+
+The four files in [src/](src/) are included by the launcher. Build the two entry points through the supplied script. The resource file defines the window layout. PowerShell is used for testing only.
+
+To verify a local build, run `dumpbin /headers bin\CrashLens.exe` in the Visual Studio developer prompt. Look for `14C machine (x86)`. The Windows workflow also checks the machine type of each executable.
+
 ## How it works
 
 - **Cases.asm** builds six small programs from one source with different CASE_ID values.
-- **Engine.inc** starts one child under the Windows debugger. It allows first-chance exceptions to reach program handlers and captures integer and control context on an unhandled exception.
-- **Results.inc** checks the observed result against the selected example and formats the report. Explanations are specific to the known source. There is no general instruction decoder.
-- **Dashboard.rc** and **Display.inc** define the dialog and ten register rows. **CrashLens.asm** handles case selection, report saving and the automated test entry point. **Api.inc** declares the Windows functions.
+- [Engine.asm](src/Engine.asm) starts one child under the Windows debugger. It allows first-chance exceptions to reach program handlers and captures integer and control context on an unhandled exception.
+- [Results.asm](src/Results.asm) checks the observed result against the selected example and formats the report. Explanations are specific to the known source. There is no general instruction decoder.
+- **Dashboard.rc** and [Display.asm](src/Display.asm) define the dialog and ten register rows. **CrashLens.asm** handles case selection, report saving and the automated test entry point. [Api.asm](src/Api.asm) declares the Windows functions.
 
 ## Verification
 
@@ -56,8 +64,3 @@ Test failure codes 1 through 6 correspond to NormalApp, DivideByZero, InvalidMem
 - The launcher uses ANSI paths and a synchronous five-second event budget per child. Reopen it after a timeout.
 - Reports contain live addresses that vary by run. Keep reports private. No raw process memory is exported.
 - An exception explains the immediate failure. Determining how the incorrect value originated still requires source review.
-
-
-## Project context
-
-CrashLens is a Computer Organization and Assembly Language coursework project. Development included AI assistance with implementation and documentation. The screenshots show the six-case application running on Windows.
