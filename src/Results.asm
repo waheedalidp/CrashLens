@@ -1,3 +1,4 @@
+; x86 MASM include module: Evidence formatting and result checks. Assembled through CrashLens.asm.
 ; One result feeds both the screen and the saved text.
 .data
 readyLabel BYTE "READY",0

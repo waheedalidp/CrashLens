@@ -1,3 +1,4 @@
+; x86 MASM include module: Dashboard register display. Assembled through CrashLens.asm.
 .code
 ShowRun PROC uses esi edi ebx
     invoke SetDlgItemTextA,dialogHandle,310,statusPtr
