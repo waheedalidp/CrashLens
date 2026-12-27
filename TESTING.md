@@ -1,4 +1,19 @@
-# Acceptance checklist
+# Testing CrashLens
+
+## Recorded Windows walkthrough
+
+| Case | Evidence from the six-case application |
+|---|---|
+| Valid division | User confirmed successful division and quotient 7. |
+| Divide by zero | Dashboard showed 0xC0000094, EAX = 42 and highlighted ECX = 0. |
+| Normal exit | User confirmed the previous fault was cleared. |
+| Invalid read | Dashboard showed 0xC0000005 and highlighted the null address in EAX. |
+| Signed overflow | Dashboard showed 0xC0000095 and identified EIP as the exception location. |
+| Handled exception | Exported report showed exit code 0, recovery and no unhandled snapshot. |
+
+## Automated checks
+
+After building, run `powershell.exe -NoProfile -File .\tests\dashboard.ps1` from the repository root on an unlocked Windows desktop. The script launches a fresh instance, exercises all six buttons, checks values and labels, verifies the Save button state and checks that old values clear. The Windows workflow runs the engine and dashboard checks. Colours, keyboard navigation, layout and the native Save dialog still need manual review.
 
 Run test.cmd from an extracted copy. CheckLens.exe uses the same engine as the GUI. A PASS covers observed outcomes, register availability on unhandled examples, selected operand checks and a second normal run after a fault. It does not certify the GUI.
 
