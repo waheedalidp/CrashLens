@@ -2,6 +2,8 @@ name: Windows x86
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,14 +12,17 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build with MASM and test the six controlled programs
         shell: cmd
         run: call test.cmd
+      - name: Exercise the desktop dashboard
+        shell: powershell
+        run: .\tests\dashboard.ps1
       - name: Package launcher and examples
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: CrashLens-Windows-x86
           path: |

@@ -1,10 +1,18 @@
 # CrashLens
 
-**Why did this x86 program stop?** CrashLens opens a separate Windows test program and uses debugging events to distinguish normal execution, recovery and unhandled exceptions. The desktop dashboard shows register values and explains the evidence for each bundled case.
+[![Windows x86](https://github.com/waheedalidp/CrashLens/actions/workflows/windows.yml/badge.svg)](https://github.com/waheedalidp/CrashLens/actions/workflows/windows.yml)
 
-Built in 32-bit MASM with the Win32 API. No Irvine32, C++ source, Python runtime or administrator access required.
+CrashLens is a Windows desktop debugger for six controlled x86 programs. It captures CPU registers when an exception goes unhandled and explains how the values relate to the instruction that failed.
 
-## Run on Windows
+**Try the two division cases first.** One returns 7. The other stops at `DIV ECX`. The dashboard highlights the zero divisor so you can see why the same instruction produced a different outcome.
+
+![CrashLens desktop with six test programs and the CPU register table](docs/dashboard.webp)
+
+## Quick start
+
+[Download the source ZIP](https://github.com/waheedalidp/CrashLens/archive/refs/heads/main.zip) or clone the repository. For a compiled copy, open a successful [Windows build](https://github.com/waheedalidp/CrashLens/actions/workflows/windows.yml) and download its artifact while available. Extract the entire artifact and open `CrashLens.exe`.
+
+### Build from source
 
 1. Extract the complete folder to a short local path such as `D:\CrashLens`. Use a trusted directory that contains only your own build.
 2. Install the Visual Studio x86 MSVC toolset and Windows SDK if missing. Open the **x86 Native Tools Command Prompt** in the project folder.
@@ -26,6 +34,12 @@ The scripts also try to locate Visual Studio from a normal Command Prompt. The e
 
 The valid division case deliberately returns its answer as a process exit code. Other applications use different conventions. The instruction pointer for the overflow example is recorded during exception handling, so its flags cannot establish the earlier value of OF.
 
+## Reading a crash report
+
+![Division fault showing 42 in EAX and zero in ECX](docs/division.webp)
+
+In this run, the exception address matches EIP. The dividend in EDX:EAX is 42 and the divisor in ECX is zero. **Save report** writes the case, explanation and available CPU state to a text file. The addresses can change on another run.
+
 ## How it works
 
 - **Cases.asm** builds six small programs from one source with different CASE_ID values.
@@ -35,10 +49,15 @@ The valid division case deliberately returns its answer as a process exit code. 
 
 ## Verification
 
-Test failure codes 1 through 6 correspond to NormalApp, DivideByZero, InvalidMemory, OverflowTest, ValidDivision and HandledSignal. Code 7 means the post-fault reset test failed. Code 10 means the path is too long. Use the Windows workflow or run the tests locally. The interactive checks are in [TESTING.md](TESTING.md).
+Test failure codes 1 through 6 correspond to NormalApp, DivideByZero, InvalidMemory, OverflowTest, ValidDivision and HandledSignal. Code 7 means the post-fault reset test failed. Code 10 means the path is too long. Use the Windows workflow or run the tests locally. See [testing notes](TESTING.md) for the automated dashboard check, manual results and remaining checks.
 
 ## Limits
 
 - The launcher uses ANSI paths and a synchronous five-second event budget per child. Reopen it after a timeout.
 - Reports contain live addresses that vary by run. Keep reports private. No raw process memory is exported.
 - An exception explains the immediate failure. Determining how the incorrect value originated still requires source review.
+
+
+## Project context
+
+CrashLens is a Computer Organization and Assembly Language coursework project. Development included AI assistance with implementation and documentation. The screenshots show the six-case application running on Windows.
